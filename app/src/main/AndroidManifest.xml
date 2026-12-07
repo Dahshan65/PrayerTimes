@@ -36,5 +36,17 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- شاشة التوقف: الإعدادات ← الشاشة ← شاشة التوقف -->
+        <service
+            android:name=".PrayerDream"
+            android:exported="true"
+            android:label="مواقيت الصلاة"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

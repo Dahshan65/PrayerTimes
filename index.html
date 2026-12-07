@@ -639,6 +639,8 @@ $("btnLocate").onclick=function(){
 $("btnSettings").onclick=openPanel;
 /* داخل تطبيق أندرويد: التطبيق يعمل بملء الشاشة أصلاً */
 if(/; wv\)/.test(navigator.userAgent)) $("btnFull").style.display="none";
+/* وضع شاشة التوقف: إخفاء الأزرار */
+if(/[?&]saver=1/.test(location.search)) document.querySelector(".tools").style.display="none";
 $("btnFull").onclick=function(){
   unlockAudio(); keepAwake();
   var d=document, e=d.documentElement;
