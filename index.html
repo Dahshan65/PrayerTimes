@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>مواقيت الصلاة - Dahshan Soft</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +47,11 @@
   #sec{font-size:calc(var(--u)*5.5);color:var(--acc);margin-inline-start:calc(var(--u)*1.2);
     margin-bottom:calc(var(--u)*1.2);font-weight:400;min-width:2ch}
   #ampm{font-size:calc(var(--u)*3);color:var(--acc);margin-inline-start:calc(var(--u)*.6);margin-bottom:calc(var(--u)*7)}
+  .remain{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*3.2);color:var(--acc);background:rgba(143,227,240,.08);
+    border:1px solid rgba(143,227,240,.3);border-radius:calc(var(--u)*5);padding:calc(var(--u)*.5) calc(var(--u)*2.4)}
+  .remain b{color:#fff;font-weight:700}
+  .remain .rt{direction:ltr;unicode-bidi:isolate;display:inline-block;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;margin-inline-start:calc(var(--u)*.6)}
+  .remain.iq{color:#ffe7a8;border-color:rgba(255,215,122,.5);background:rgba(255,215,122,.08)}
   .dhikr{font-family:"Amiri",serif;font-size:calc(var(--u)*2.7);text-align:center;margin-top:calc(var(--u)*2);
     min-height:calc(var(--u)*5);transition:opacity .8s;padding:0 calc(var(--u)*2);line-height:1.5}
 
@@ -113,6 +121,8 @@
     #hm{font-size:calc(var(--u)*12)}
     #sec{font-size:calc(var(--u)*4.5)}
     .dhikr{font-size:calc(var(--u)*3.4)}
+    .remain{font-size:calc(var(--u)*2.6);white-space:nowrap;padding:calc(var(--u)*.6) calc(var(--u)*1.6)}
+    .card .c{font-size:calc(var(--u)*2.1);white-space:nowrap}
     .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.8)}
     .card{min-height:calc(var(--u)*14)}
     .card .t{font-size:calc(var(--u)*4)}
@@ -138,6 +148,7 @@
 
     <div class="clock-wrap">
       <div class="clock"><span id="hm">00:00</span><span id="sec">00</span><span id="ampm"></span></div>
+      <div class="remain" id="remain"><span id="remLabel">باقي على أذان</span> <b id="remName"></b> <span class="rt" id="remTime">--:--:--</span></div>
       <div class="dhikr" id="dhikr"></div>
     </div>
 
@@ -425,6 +436,10 @@ function hhmm(ms, tz){
   if(S.fmt==="12"){ h=h%12; if(h===0) h=12; }
   return pad(h)+":"+pad(p.mi);
 }
+function dur2(ms){
+  var s=Math.max(0,Math.floor(ms/1000));
+  return pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
+}
 function dur(ms){
   var s=Math.max(0,Math.floor(ms/1000));
   var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
@@ -511,6 +526,11 @@ function tick(){
     else if(pr.k===nextK){ c.classList.add("next"); cd.textContent="بعد "+dur(nextT-now); }
     else if(!nextIsTomorrow && today[pr.k]<now){ c.classList.add("passed"); }
   });
+  /* سطر: كم باقي للصلاة القادمة */
+  var rem=$("remain"), nm=function(k){return PRAYERS.filter(function(x){return x.k===k})[0].n;};
+  if(iqK){ rem.classList.add("iq"); $("remLabel").textContent="باقي على إقامة صلاة"; $("remName").textContent=nm(iqK); $("remTime").textContent=dur2(iqT-now); }
+  else { rem.classList.remove("iq"); $("remLabel").textContent="باقي على أذان"; $("remName").textContent=nm(nextK); $("remTime").textContent=dur2(nextT-now); }
+
   /* إذا كان الفجر غدًا فاعرض وقته */
   if(nextIsTomorrow) cardEls.fajr.querySelector(".t").textContent=hhmm(tomorrow.fajr,L.tz);
   else cardEls.fajr.querySelector(".t").textContent=hhmm(today.fajr,L.tz);
@@ -617,6 +637,8 @@ $("btnLocate").onclick=function(){
 };
 
 $("btnSettings").onclick=openPanel;
+/* داخل تطبيق أندرويد: التطبيق يعمل بملء الشاشة أصلاً */
+if(/; wv\)/.test(navigator.userAgent)) $("btnFull").style.display="none";
 $("btnFull").onclick=function(){
   unlockAudio(); keepAwake();
   var d=document, e=d.documentElement;
