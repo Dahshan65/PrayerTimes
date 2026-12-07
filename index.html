@@ -225,8 +225,9 @@
       <button id="btnClose">إغلاق</button>
       <button id="btnReset">استعادة الافتراضي</button>
       <button class="wa" id="btnWa">تواصل معنا (واتساب)</button>
+      <button id="btnSaver" style="display:none">🌙 تفعيل شاشة التوقف</button>
     </div>
-    <div class="hint" style="margin-top:12px;direction:ltr;text-align:center">تطوير: Dahshan Soft</div>
+    <div class="hint" style="margin-top:12px;direction:ltr;text-align:center">تطوير: Dahshan Soft <span id="appVer"></span></div>
   </div>
 </div>
 
@@ -639,6 +640,12 @@ $("btnLocate").onclick=function(){
 $("btnSettings").onclick=openPanel;
 /* داخل تطبيق أندرويد: التطبيق يعمل بملء الشاشة أصلاً */
 if(/; wv\)/.test(navigator.userAgent)) $("btnFull").style.display="none";
+/* داخل تطبيق أندرويد: زر فتح إعدادات شاشة التوقف + رقم الإصدار */
+if(window.Android && Android.openScreenSaverSettings){
+  $("btnSaver").style.display="";
+  $("btnSaver").onclick=function(){ Android.openScreenSaverSettings(); };
+  try{ var v=Android.version(); if(v) $("appVer").textContent="— v"+v; }catch(e){}
+}
 /* وضع شاشة التوقف: إخفاء الأزرار */
 if(/[?&]saver=1/.test(location.search)) document.querySelector(".tools").style.display="none";
 $("btnFull").onclick=function(){

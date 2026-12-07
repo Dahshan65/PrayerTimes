@@ -11,6 +11,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.provider.Settings;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -72,6 +74,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.addJavascriptInterface(new Bridge(), "Android");
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.requestFocus();
@@ -120,6 +123,36 @@ public class MainActivity extends Activity {
     protected void onPause() {
         if (web != null) web.onPause();
         super.onPause();
+    }
+
+    /** جسر بين الصفحة والتطبيق */
+    public class Bridge {
+        @JavascriptInterface
+        public void openScreenSaverSettings() {
+            runOnUiThread(() -> {
+                String[] actions = {
+                        Settings.ACTION_DREAM_SETTINGS,
+                        Settings.ACTION_DISPLAY_SETTINGS,
+                        Settings.ACTION_SETTINGS};
+                for (String a : actions) {
+                    try {
+                        Intent i = new Intent(a);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                        return;
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String version() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "";
+            }
+        }
     }
 
     private void hideSystemUI() {
